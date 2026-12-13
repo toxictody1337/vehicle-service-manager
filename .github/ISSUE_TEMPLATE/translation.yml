@@ -1,0 +1,23 @@
+name: Translation
+description: Add or improve a language
+labels: [translation]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Translations live in two places:
+        - `custom_components/vehicle_service/translations/<lang>.json` — setup wizard, entity names, services
+        - `custom_components/vehicle_service/www/vehicle-service-card.js` → `STRINGS` — the dashboard card
+
+        Copy the `en` block, translate it and open a pull request — or paste your translation below.
+  - type: input
+    id: lang
+    attributes:
+      label: Language
+      placeholder: "it, nl, pl, …"
+    validations:
+      required: true
+  - type: textarea
+    id: text
+    attributes:
+      label: Translation or corrections

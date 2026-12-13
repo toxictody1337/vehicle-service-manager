@@ -1,0 +1,41 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Please attach the diagnostics file:
+        **Settings → Devices & services → Vehicle Service Manager → ⋮ → Download diagnostics**.
+        VIN, licence plate and type code are removed automatically.
+  - type: input
+    id: version
+    attributes:
+      label: Integration version
+      placeholder: "2.1.0"
+    validations:
+      required: true
+  - type: input
+    id: ha_version
+    attributes:
+      label: Home Assistant version
+      placeholder: "2026.12.1"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log output
+      description: Settings → System → Logs, filtered by "vehicle_service".
+      render: text
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: Drag the diagnostics file in here.

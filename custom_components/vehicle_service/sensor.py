@@ -1,26 +1,41 @@
 """Sensor platform for Vehicle Service Manager."""
 from __future__ import annotations
 
-import logging
-from datetime import date, timedelta
+from datetime import timedelta
 from typing import Any
 
-from homeassistant.components.sensor import SensorEntity, SensorDeviceClass
+from homeassistant.components.sensor import (
+    SensorDeviceClass,
+    SensorEntity,
+    SensorStateClass,
+)
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant
-from homeassistant.helpers.entity import DeviceInfo
+from homeassistant.const import UnitOfLength
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
+from .calc import calc_all_services, calc_costs, calc_service, calc_tire, next_service
 from .const import (
+    ALL_SERVICE_IDS,
+    COUNTRY_CUSTOM,
+    INSPECTION_NAMES,
+    SERVICE_HU,
+    UNIT_MI,
+    CONF_VEHICLE_ID,
     DOMAIN,
-    SERVICE_LABELS,
-    TIRE_WEAR_PER_KM, TIRE_WARN_SUMMER_MM, TIRE_WARN_WINTER_MM, TIRE_LEGAL_MIN_MM,
+    EVENT_DATA_CHANGED,
+    SERVICE_ICONS,
+    STATUS_OK,
+    STATUS_OPTIONS,
+    TIRE_POSITIONS,
 )
-from .store import get_store, VehicleServiceStore
+from .store import VehicleServiceStore, get_store
 
-_LOGGER = logging.getLogger(__name__)
-
+# Time-based intervals only move by the day; hourly is plenty. Data changes
+# made through the card or services refresh the entities immediately.
 SCAN_INTERVAL = timedelta(hours=1)
+PARALLEL_UPDATES = 0
 
 
 async def async_setup_entry(
@@ -28,279 +43,210 @@ async def async_setup_entry(
     entry: ConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    """Set up sensor entities for each selected service point."""
+    """Set up sensor entities for one vehicle."""
     store = get_store(hass)
     await store.async_load()
-    vehicle_id: str = hass.data[DOMAIN][entry.entry_id]["vehicle_id"]
+    vehicle_id: str = entry.data[CONF_VEHICLE_ID]
     vehicle = store.get_vehicle(vehicle_id)
-
     if vehicle is None:
         return
 
-    entities: list[SensorEntity] = []
-
-    for svc_id in vehicle.get("services", []):
-        entities.append(ServiceStatusSensor(hass, store, vehicle_id, svc_id, entry))
-
-    entities.append(KmSensor(hass, store, vehicle_id, entry))
-
-    for pos in ["vl", "vr", "hl", "hr"]:
-        entities.append(TireDepthSensor(hass, store, vehicle_id, pos, entry))
+    entities: list[_VehicleEntity] = [
+        ServiceStatusSensor(store, vehicle_id, svc_id)
+        for svc_id in vehicle.get("services", [])
+    ]
+    entities.append(NextServiceSensor(store, vehicle_id))
+    entities.append(KmSensor(store, vehicle_id))
+    entities.append(TotalCostSensor(store, vehicle_id, hass.config.currency))
+    entities.extend(TireDepthSensor(store, vehicle_id, pos) for pos in TIRE_POSITIONS)
 
     async_add_entities(entities, update_before_add=True)
 
-    # Refresh all sensors when data changes via WebSocket
-    async def _on_data_changed(event) -> None:
-        if event.data.get("vehicle_id") == vehicle_id:
-            for entity in entities:
+    @callback
+    def _on_data_changed(event) -> None:
+        if event.data.get("vehicle_id") != vehicle_id:
+            return
+        for entity in entities:
+            if entity.hass is not None:
                 entity.async_schedule_update_ha_state(force_refresh=True)
 
-    hass.bus.async_listen(f"{DOMAIN}_service_entry_added", _on_data_changed)
-    hass.bus.async_listen(f"{DOMAIN}_km_updated",          _on_data_changed)
+    entry.async_on_unload(hass.bus.async_listen(EVENT_DATA_CHANGED, _on_data_changed))
 
 
-# ── Helpers ───────────────────────────────────────────────────────────────────
-
-def _months_since(iso_date: str) -> float:
-    """Return months elapsed since an ISO date string."""
-    try:
-        d = date.fromisoformat(iso_date)
-    except (ValueError, TypeError):
-        return 0.0
-    return (date.today() - d).days / 30.44
+def inspection_placeholders(store: VehicleServiceStore, vehicle_id: str) -> dict[str, str]:
+    """Name of the periodic inspection in the vehicle's country (HU/AU, MOT, APK …)."""
+    country = (store.get_vehicle(vehicle_id) or {}).get("country") or COUNTRY_CUSTOM
+    return {"inspection": INSPECTION_NAMES.get(country, INSPECTION_NAMES[COUNTRY_CUSTOM])}
 
 
-def _calc_pct(vehicle: dict, svc_id: str) -> tuple[float, float | None, float | None]:
-    """Return (pct, km_left, months_left) — worst of km and time axes."""
-    last = vehicle.get("lastService", {}).get(svc_id, {})
-    intv = vehicle.get("intervals", {}).get(svc_id, {})
-    ez_date: str | None = vehicle.get("ezDate")
-    current_km: int = vehicle.get("km", 0)
-
-    km_pct: float | None = None
-    km_left: float | None = None
-    time_pct: float | None = None
-    months_left: float | None = None
-
-    if intv.get("km"):
-        base_km = last.get("km") or 0
-        driven = current_km - base_km
-        km_pct = min(100.0, round(driven / intv["km"] * 100, 1))
-        km_left = max(0.0, intv["km"] - driven)
-
-    if intv.get("months"):
-        base_date = last.get("date") or ez_date
-        if base_date:
-            ms = _months_since(base_date)
-            time_pct = min(100.0, round(ms / intv["months"] * 100, 1))
-            months_left = max(0.0, round(intv["months"] - ms, 1))
-        else:
-            time_pct = 0.0
-            months_left = float(intv["months"])
-
-    pct = (
-        max(p for p in [km_pct, time_pct] if p is not None)
-        if (km_pct is not None or time_pct is not None)
-        else 0.0
-    )
-    return pct, km_left, months_left
-
-
-def _status_from_pct(pct: float) -> str:
-    if pct >= 100:
-        return "overdue"
-    if pct >= 90:
-        return "due"
-    if pct >= 70:
-        return "soon"
-    if pct >= 50:
-        return "watch"
-    return "ok"
-
-
-def _device_info(store: VehicleServiceStore, vehicle_id: str) -> DeviceInfo:
-    vehicle = store.get_vehicle(vehicle_id)
-    make = vehicle.get("make", "") if vehicle else ""
-    model = vehicle.get("model", "") if vehicle else ""
+def device_info_for(store: VehicleServiceStore, vehicle_id: str) -> DeviceInfo:
+    vehicle = store.get_vehicle(vehicle_id) or {}
+    make = vehicle.get("make", "")
+    model = vehicle.get("model", "")
     return DeviceInfo(
         identifiers={(DOMAIN, vehicle_id)},
-        name=f"{make} {model}",
-        manufacturer=make,
-        model=model,
+        name=f"{make} {model}".strip() or "Vehicle",
+        manufacturer=make or None,
+        model=model or None,
+        serial_number=vehicle.get("vin") or None,
     )
 
 
-# ── Service status sensor ─────────────────────────────────────────────────────
-
-class ServiceStatusSensor(SensorEntity):
-    """Sensor reporting status/percentage for one service point."""
+class _VehicleEntity(SensorEntity):
+    """Shared plumbing for all vehicle sensors."""
 
     _attr_has_entity_name = True
-    _attr_icon = "mdi:car-wrench"
+    _attr_should_poll = True
 
-    def __init__(
-        self,
-        hass: HomeAssistant,
-        store: VehicleServiceStore,
-        vehicle_id: str,
-        svc_id: str,
-        entry: ConfigEntry,
-    ) -> None:
+    def __init__(self, store: VehicleServiceStore, vehicle_id: str) -> None:
         self._store = store
         self._vehicle_id = vehicle_id
+        self._extra: dict[str, Any] = {}
+        self._attr_device_info = device_info_for(store, vehicle_id)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        return self._extra
+
+    @property
+    def available(self) -> bool:
+        return self._store.get_vehicle(self._vehicle_id) is not None
+
+    def _vehicle(self) -> dict[str, Any] | None:
+        return self._store.get_vehicle(self._vehicle_id)
+
+
+class ServiceStatusSensor(_VehicleEntity):
+    """Due status of one service point: ok / watch / soon / due / overdue."""
+
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_options = STATUS_OPTIONS
+
+    def __init__(self, store: VehicleServiceStore, vehicle_id: str, svc_id: str) -> None:
+        super().__init__(store, vehicle_id)
         self._svc_id = svc_id
         self._attr_unique_id = f"{vehicle_id}_{svc_id}_status"
-        self._attr_name = SERVICE_LABELS.get(svc_id, svc_id)
-        self._attr_native_value: str = "ok"
-        self._extra: dict[str, Any] = {}
-
-    @property
-    def device_info(self) -> DeviceInfo:
-        return _device_info(self._store, self._vehicle_id)
-
-    @property
-    def extra_state_attributes(self) -> dict[str, Any]:
-        return self._extra
+        self._attr_translation_key = svc_id
+        if svc_id == SERVICE_HU:
+            self._attr_translation_placeholders = inspection_placeholders(store, vehicle_id)
+        self._attr_icon = SERVICE_ICONS.get(svc_id, "mdi:car-wrench")
+        self._attr_native_value = STATUS_OK
 
     async def async_update(self) -> None:
-        """Update state — synchronous store read wrapped in async def."""
-        vehicle = self._store.get_vehicle(self._vehicle_id)
+        vehicle = self._vehicle()
         if vehicle is None:
             return
+        result = calc_service(vehicle, self._svc_id)
+        self._attr_native_value = result["status"]
+        self._extra = {"vehicle_id": self._vehicle_id, **result}
 
-        pct, km_left, months_left = _calc_pct(vehicle, self._svc_id)
-        status = _status_from_pct(pct)
-        self._attr_native_value = status
 
-        last = vehicle.get("lastService", {}).get(self._svc_id, {})
-        intv = vehicle.get("intervals", {}).get(self._svc_id, {})
+class NextServiceSensor(_VehicleEntity):
+    """The most urgent service point of the vehicle."""
 
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_options = ALL_SERVICE_IDS
+    _attr_translation_key = "next_service"
+    _attr_icon = "mdi:calendar-clock"
+
+    def __init__(self, store: VehicleServiceStore, vehicle_id: str) -> None:
+        super().__init__(store, vehicle_id)
+        self._attr_unique_id = f"{vehicle_id}_next_service"
+
+    async def async_update(self) -> None:
+        vehicle = self._vehicle()
+        if vehicle is None:
+            return
+        nxt = next_service(calc_all_services(vehicle))
+        if nxt is None:
+            self._attr_native_value = None
+            self._extra = {"vehicle_id": self._vehicle_id}
+            return
+        self._attr_native_value = nxt["service_id"]
+        self._extra = {"vehicle_id": self._vehicle_id, **nxt}
+
+
+class KmSensor(_VehicleEntity):
+    """Current odometer reading of a vehicle."""
+
+    _attr_device_class = SensorDeviceClass.DISTANCE
+    _attr_state_class = SensorStateClass.TOTAL_INCREASING
+    _attr_suggested_display_precision = 0
+    _attr_translation_key = "odometer"
+    _attr_icon = "mdi:counter"
+
+    def __init__(self, store: VehicleServiceStore, vehicle_id: str) -> None:
+        super().__init__(store, vehicle_id)
+        self._attr_unique_id = f"{vehicle_id}_km"
+        # Stored in km; Home Assistant converts for display. A vehicle set to
+        # miles gets miles as display unit (see _sync_odometer_unit).
+        self._attr_native_unit_of_measurement = UnitOfLength.KILOMETERS
+        if (store.get_vehicle(vehicle_id) or {}).get("unit") == UNIT_MI:
+            self._attr_suggested_unit_of_measurement = UnitOfLength.MILES
+
+    async def async_update(self) -> None:
+        vehicle = self._vehicle()
+        if vehicle is None:
+            return
+        self._attr_native_value = vehicle.get("km", 0)
         self._extra = {
             "vehicle_id": self._vehicle_id,
-            "service_id": self._svc_id,
-            "percentage": pct,
-            "status": status,
-            "last_service_date": last.get("date"),
-            "last_service_km": last.get("km"),
-            "km_left": km_left,
-            "months_left": months_left,
-            "interval_km": intv.get("km"),
-            "interval_months": intv.get("months"),
+            "initial_km": vehicle.get("initialKm"),
+            "source_entity": vehicle.get("entity") or None,
         }
 
 
-# ── KM sensor ─────────────────────────────────────────────────────────────────
+class TotalCostSensor(_VehicleEntity):
+    """Sum of all recorded costs (service + repairs + tires)."""
 
-class KmSensor(SensorEntity):
-    """Sensor showing current KM reading for a vehicle."""
+    _attr_device_class = SensorDeviceClass.MONETARY
+    _attr_state_class = SensorStateClass.TOTAL
+    _attr_suggested_display_precision = 2
+    _attr_translation_key = "total_cost"
+    _attr_icon = "mdi:cash-multiple"
 
-    _attr_has_entity_name = True
-    _attr_device_class = SensorDeviceClass.DISTANCE
-    _attr_native_unit_of_measurement = "km"
-    _attr_icon = "mdi:gauge"
-
-    def __init__(
-        self,
-        hass: HomeAssistant,
-        store: VehicleServiceStore,
-        vehicle_id: str,
-        entry: ConfigEntry,
-    ) -> None:
-        self._store = store
-        self._vehicle_id = vehicle_id
-        self._attr_unique_id = f"{vehicle_id}_km"
-        self._attr_name = "Kilometerstand"
-
-    @property
-    def device_info(self) -> DeviceInfo:
-        return _device_info(self._store, self._vehicle_id)
+    def __init__(self, store: VehicleServiceStore, vehicle_id: str, currency: str) -> None:
+        super().__init__(store, vehicle_id)
+        self._attr_unique_id = f"{vehicle_id}_total_cost"
+        self._attr_native_unit_of_measurement = currency or "EUR"
 
     async def async_update(self) -> None:
-        vehicle = self._store.get_vehicle(self._vehicle_id)
-        if vehicle:
-            self._attr_native_value = vehicle.get("km", 0)
-
-
-# ── Tire depth sensor ─────────────────────────────────────────────────────────
-
-class TireDepthSensor(SensorEntity):
-    """Sensor showing projected tread depth for one wheel position."""
-
-    _attr_has_entity_name = True
-    _attr_native_unit_of_measurement = "mm"
-    _attr_icon = "mdi:tire"
-
-    POS_LABELS = {
-        "vl": "Reifen VL",
-        "vr": "Reifen VR",
-        "hl": "Reifen HL",
-        "hr": "Reifen HR",
-    }
-
-    def __init__(
-        self,
-        hass: HomeAssistant,
-        store: VehicleServiceStore,
-        vehicle_id: str,
-        position: str,
-        entry: ConfigEntry,
-    ) -> None:
-        self._store = store
-        self._vehicle_id = vehicle_id
-        self._position = position
-        self._attr_unique_id = f"{vehicle_id}_tire_{position}"
-        self._attr_name = self.POS_LABELS.get(position, position.upper())
-        self._extra: dict[str, Any] = {}
-
-    @property
-    def device_info(self) -> DeviceInfo:
-        return _device_info(self._store, self._vehicle_id)
-
-    @property
-    def extra_state_attributes(self) -> dict[str, Any]:
-        return self._extra
-
-    async def async_update(self) -> None:
-        vehicle = self._store.get_vehicle(self._vehicle_id)
+        vehicle = self._vehicle()
         if vehicle is None:
             return
-
-        tires = vehicle.get("tires", [])
-        if not tires:
-            self._attr_native_value = None
-            return
-
-        latest = tires[-1]
-        orig = float(latest.get(self._position) or 0)
-        if not orig:
-            self._attr_native_value = None
-            return
-
-        mounted_km = int(latest.get("km") or 0)
-        current_km = vehicle.get("km", 0)
-        driven = max(0, current_km - mounted_km)
-        worn = round(max(0.0, orig - driven * TIRE_WEAR_PER_KM), 2)
-
-        tire_type = latest.get("type", "summer")
-        warn_mm = TIRE_WARN_WINTER_MM if tire_type in ("winter", "allseason") else TIRE_WARN_SUMMER_MM
-
-        if worn <= TIRE_LEGAL_MIN_MM:
-            status = "critical"
-        elif worn <= warn_mm:
-            status = "warning"
-        else:
-            status = "ok"
-
-        self._attr_native_value = worn
+        costs = calc_costs(vehicle)
+        self._attr_native_value = costs["total"]
         self._extra = {
-            "original_depth_mm": orig,
-            "mounted_km": mounted_km,
-            "driven_km": driven,
-            "status": status,
-            "warn_limit_mm": warn_mm,
-            "legal_min_mm": TIRE_LEGAL_MIN_MM,
-            "tire_type": tire_type,
-            "brand": latest.get("brand", ""),
-            "size": f"{latest.get('width','')}/{latest.get('ratio','')} R{latest.get('rim','')}",
-            "dot": latest.get("dot", ""),
+            "vehicle_id": self._vehicle_id,
+            "service_cost": costs["service"],
+            "repair_cost": costs["repairs"],
+            "tire_cost": costs["tires"],
         }
+
+
+class TireDepthSensor(_VehicleEntity):
+    """Projected tread depth for one wheel position."""
+
+    _attr_native_unit_of_measurement = UnitOfLength.MILLIMETERS
+    _attr_device_class = SensorDeviceClass.DISTANCE
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_suggested_display_precision = 1
+    _attr_icon = "mdi:tire"
+
+    def __init__(self, store: VehicleServiceStore, vehicle_id: str, position: str) -> None:
+        super().__init__(store, vehicle_id)
+        self._position = position
+        self._attr_unique_id = f"{vehicle_id}_tire_{position}"
+        self._attr_translation_key = f"tire_{position}"
+
+    async def async_update(self) -> None:
+        vehicle = self._vehicle()
+        if vehicle is None:
+            return
+        result = calc_tire(vehicle, self._position)
+        if result is None:
+            self._attr_native_value = None
+            self._extra = {"vehicle_id": self._vehicle_id}
+            return
+        self._attr_native_value = result["depth_mm"]
+        self._extra = {"vehicle_id": self._vehicle_id, **result}

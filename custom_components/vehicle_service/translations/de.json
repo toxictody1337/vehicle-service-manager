@@ -2,123 +2,814 @@
   "config": {
     "step": {
       "user": {
-        "title": "Fahrzeugdaten (1/3)",
-        "description": "Grundlegende Fahrzeugdaten eingeben. Die Erstzulassung wird als Ausgangspunkt für Zeit-Intervalle genutzt, solange kein Serviceeintrag vorhanden ist.",
+        "title": "Fahrzeug hinzufügen",
+        "description": "Nur die Grunddaten sind nötig. Alles andere ist optional und jederzeit änderbar.",
         "data": {
           "make": "Hersteller",
           "model": "Modell",
-          "ez_month": "Monat der Erstzulassung",
-          "ez_year": "Jahr der Erstzulassung",
-          "km": "Aktueller Kilometerstand",
-          "plate": "Kennzeichen",
-          "hu_known": "Datum der letzten HU/AU bekannt?",
-          "hu_month": "Monat (letzte HU/AU)",
-          "hu_year": "Jahr (letzte HU/AU)",
-          "hu_km": "Kilometerstand bei letzter HU/AU",
-          "vin": "Fahrgestellnummer VIN (optional, 17 Zeichen)",
-          "hsn": "Schlüsselnummer HSN/TSN (optional)",
-          "entity_km": "Live KM-Stand Entität (optional)"
+          "fuel_type": "Antrieb",
+          "ez_month": "Erstzulassung – Monat",
+          "ez_year": "Erstzulassung – Jahr",
+          "country": "Land (Prüfvorschriften)",
+          "distance_unit": "Einheit",
+          "km": "Aktueller Tachostand"
         },
         "data_description": {
-          "entity_km": "Sensor-Entität die den aktuellen Kilometerstand liefert (z.B. OBD-Dongle).",
-          "hu_known": "Falls bekannt, wird automatisch ein Service-Eintrag für die HU/AU angelegt.",
-          "vin": "Die Fahrgestellnummer besteht aus genau 17 Zeichen."
+          "make": "z. B. Volkswagen",
+          "model": "z. B. Golf 8 GTI",
+          "fuel_type": "Damit werden die passenden Service-Punkte vorausgewählt.",
+          "country": "Bestimmt, wann die Hauptuntersuchung fällig ist (erste Prüfung und Folgeintervalle je nach Fahrzeugalter). „Eigenes Intervall“ nutzt deinen eigenen Wert.",
+          "distance_unit": "Tachostand, Intervalle und Karte nutzen diese Einheit. Später änderbar, vorhandene Daten werden umgerechnet.",
+          "km": "In der oben gewählten Einheit. Basis für Strecken-Intervalle, solange noch kein Service eingetragen ist."
+        },
+        "sections": {
+          "details": {
+            "name": "Weitere Angaben (optional)",
+            "description": "Kennzeichen, Live-Kilometerstand, Fahrgestellnummer",
+            "data": {
+              "plate": "Kennzeichen",
+              "entity_km": "Kilometerstand-Sensor (live)",
+              "vin": "Fahrgestellnummer (VIN)",
+              "hsn": "HSN/TSN"
+            },
+            "data_description": {
+              "entity_km": "Optional. Ein Sensor, der den Kilometerstand liefert, z. B. aus einer Fahrzeug-Integration oder einem OBD-Dongle. Meilen werden umgerechnet.",
+              "vin": "Optional. 17 Zeichen. Verhindert, dass dasselbe Fahrzeug doppelt angelegt wird."
+            }
+          },
+          "last_inspection": {
+            "name": "Letzte HU/AU (optional)",
+            "data": {
+              "hu_known": "Datum der letzten HU/AU ist bekannt",
+              "hu_month": "Monat",
+              "hu_year": "Jahr",
+              "hu_km": "Tachostand bei der HU/AU"
+            },
+            "data_description": {
+              "hu_known": "Wenn gesetzt, wird ein Historieneintrag angelegt, damit die nächste HU richtig berechnet wird."
+            }
+          }
         }
       },
       "services": {
-        "title": "Service-Punkte (2/3)",
-        "description": "Wähle die Wartungspunkte aus, die du überwachen möchtest.",
+        "title": "Service-Punkte",
+        "description": "Welche Wartungspunkte sollen für {vehicle} überwacht werden? Die Auswahl richtet sich nach dem Antrieb.",
         "data": {
-          "oil":          "Ölwechsel",
-          "inspection":   "Inspektion",
-          "brake_fluid":  "Bremsflüssigkeit",
-          "cabin_filter": "Innenraumfilter",
-          "air_filter":   "Luftfilter",
-          "spark_plugs":  "Zündkerzen (nur Benziner)",
-          "fuel_filter":  "Kraftstofffilter (nur Diesel)",
-          "gearbox":      "Getriebeöl",
-          "haldex":       "Haldex-Öl (nur Allrad)",
-          "ac":           "Klimawartung",
-          "hu":           "Hauptuntersuchung (HU/AU)"
+          "services": "Service-Punkte",
+          "customize_intervals": "Intervalle jetzt anpassen"
+        },
+        "data_description": {
+          "customize_intervals": "Aus lassen, um die empfohlenen Standard-Intervalle zu nutzen. Änderungen sind jederzeit später möglich."
         }
       },
       "intervals": {
-        "title": "Service-Intervalle (3/3)",
-        "description": "{disclaimer}",
-        "data": {
-          "oil_km":             "Ölwechsel – km-Intervall",
-          "oil_months":         "Ölwechsel – Monate",
-          "inspection_km":      "Inspektion – km-Intervall",
-          "inspection_months":  "Inspektion – Monate",
-          "brake_fluid_months": "Bremsflüssigkeit – Monate",
-          "cabin_filter_km":    "Innenraumfilter – km-Intervall",
-          "cabin_filter_months":"Innenraumfilter – Monate",
-          "air_filter_km":      "Luftfilter – km-Intervall",
-          "air_filter_months":  "Luftfilter – Monate",
-          "spark_plugs_km":     "Zündkerzen – km-Intervall",
-          "spark_plugs_months": "Zündkerzen – Monate",
-          "fuel_filter_km":     "Kraftstofffilter – km-Intervall",
-          "fuel_filter_months": "Kraftstofffilter – Monate",
-          "gearbox_km":         "Getriebeöl – km-Intervall",
-          "haldex_km":          "Haldex-Öl – km-Intervall",
-          "haldex_months":      "Haldex-Öl – Monate",
-          "ac_months":          "Klimawartung – Monate",
-          "hu_months":          "HU/AU – Monate"
+        "title": "Intervalle",
+        "description": "Richtwerte – bitte im Serviceheft prüfen. 0 = diese Achse nicht überwachen. Die Hauptuntersuchung richtet sich nach dem gewählten Land. Keine Haftung für falsche Werte.",
+        "sections": {
+          "oil": {
+            "name": "Ölwechsel",
+            "data": {
+              "km": "Strecke",
+              "months": "Monate"
+            }
+          },
+          "inspection": {
+            "name": "Inspektion",
+            "data": {
+              "km": "Strecke",
+              "months": "Monate"
+            }
+          },
+          "brake_fluid": {
+            "name": "Bremsflüssigkeit",
+            "data": {
+              "months": "Monate"
+            }
+          },
+          "cabin_filter": {
+            "name": "Innenraumfilter",
+            "data": {
+              "km": "Strecke",
+              "months": "Monate"
+            }
+          },
+          "air_filter": {
+            "name": "Luftfilter",
+            "data": {
+              "km": "Strecke",
+              "months": "Monate"
+            }
+          },
+          "spark_plugs": {
+            "name": "Zündkerzen",
+            "data": {
+              "km": "Strecke",
+              "months": "Monate"
+            }
+          },
+          "fuel_filter": {
+            "name": "Kraftstofffilter",
+            "data": {
+              "km": "Strecke",
+              "months": "Monate"
+            }
+          },
+          "gearbox": {
+            "name": "Getriebeöl",
+            "data": {
+              "km": "Strecke"
+            }
+          },
+          "haldex": {
+            "name": "Haldex-Öl",
+            "data": {
+              "km": "Strecke",
+              "months": "Monate"
+            }
+          },
+          "ac": {
+            "name": "Klimawartung",
+            "data": {
+              "months": "Monate"
+            }
+          },
+          "hu": {
+            "name": "Hauptuntersuchung (HU/AU)",
+            "data": {
+              "months": "Monate"
+            }
+          }
         }
       }
     },
     "error": {
       "invalid_date": "Ungültiges Datum.",
+      "date_in_future": "Das Datum liegt in der Zukunft.",
+      "vin_length": "Die Fahrgestellnummer muss genau 17 Zeichen haben.",
       "no_service_selected": "Bitte mindestens einen Service-Punkt auswählen.",
-      "vin_length": "Die Fahrgestellnummer muss genau 17 Zeichen lang sein."
+      "hu_in_future": "Das Datum der letzten HU/AU liegt in der Zukunft.",
+      "required": "Pflichtfeld."
     },
     "abort": {
-      "already_configured": "Dieses Fahrzeug ist bereits konfiguriert."
+      "already_configured": "Ein Fahrzeug mit dieser Fahrgestellnummer ist bereits eingerichtet."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Fahrzeugdaten bearbeiten",
-        "description": "Alle Fahrzeugdaten können hier geändert werden.",
+        "title": "Fahrzeug konfigurieren",
+        "description": "Was möchtest du ändern?",
+        "menu_options": {
+          "vehicle": "Fahrzeugdaten",
+          "services": "Service-Punkte & Intervalle",
+          "settings": "Warnschwellen & Reifen"
+        }
+      },
+      "vehicle": {
+        "title": "Fahrzeugdaten",
+        "description": "Änderungen werden nach dem Speichern sofort übernommen. Die Historie bleibt erhalten.",
         "data": {
           "make": "Hersteller",
           "model": "Modell",
-          "ez_month": "Monat der Erstzulassung",
-          "ez_year": "Jahr der Erstzulassung",
-          "km": "Aktueller Kilometerstand",
-          "plate": "Kennzeichen",
-          "vin": "Fahrgestellnummer VIN (17 Zeichen)",
-          "hsn": "Schlüsselnummer HSN/TSN",
-          "entity_km": "Live KM-Stand Entität"
+          "fuel_type": "Antrieb",
+          "ez_month": "Erstzulassung – Monat",
+          "ez_year": "Erstzulassung – Jahr",
+          "country": "Land (Prüfvorschriften)",
+          "distance_unit": "Einheit",
+          "km": "Aktueller Tachostand"
         },
         "data_description": {
-          "entity_km": "Nach dem Speichern wird die Integration neu geladen.",
-          "vin": "Die Fahrgestellnummer besteht aus genau 17 Zeichen."
+          "make": "z. B. Volkswagen",
+          "model": "z. B. Golf 8 GTI",
+          "fuel_type": "Damit werden die passenden Service-Punkte vorausgewählt.",
+          "country": "Bestimmt, wann die Hauptuntersuchung fällig ist (erste Prüfung und Folgeintervalle je nach Fahrzeugalter). „Eigenes Intervall“ nutzt deinen eigenen Wert.",
+          "distance_unit": "Tachostand, Intervalle und Karte nutzen diese Einheit. Später änderbar, vorhandene Daten werden umgerechnet.",
+          "km": "In der oben gewählten Einheit. Basis für Strecken-Intervalle, solange noch kein Service eingetragen ist."
+        },
+        "sections": {
+          "details": {
+            "name": "Weitere Angaben (optional)",
+            "description": "Kennzeichen, Live-Kilometerstand, Fahrgestellnummer",
+            "data": {
+              "plate": "Kennzeichen",
+              "entity_km": "Kilometerstand-Sensor (live)",
+              "vin": "Fahrgestellnummer (VIN)",
+              "hsn": "HSN/TSN"
+            },
+            "data_description": {
+              "entity_km": "Optional. Ein Sensor, der den Kilometerstand liefert, z. B. aus einer Fahrzeug-Integration oder einem OBD-Dongle. Meilen werden umgerechnet.",
+              "vin": "Optional. 17 Zeichen. Verhindert, dass dasselbe Fahrzeug doppelt angelegt wird."
+            }
+          }
+        }
+      },
+      "services": {
+        "title": "Service-Punkte",
+        "description": "Punkte hinzufügen oder entfernen. Erfasste Einträge bleiben erhalten.",
+        "data": {
+          "services": "Service-Punkte"
         }
       },
       "intervals": {
-        "title": "Service-Intervalle bearbeiten",
-        "description": "{disclaimer}",
-        "data": {
-          "oil_km":             "Ölwechsel – km-Intervall",
-          "oil_months":         "Ölwechsel – Monate",
-          "inspection_km":      "Inspektion – km-Intervall",
-          "inspection_months":  "Inspektion – Monate",
-          "brake_fluid_months": "Bremsflüssigkeit – Monate",
-          "cabin_filter_km":    "Innenraumfilter – km-Intervall",
-          "cabin_filter_months":"Innenraumfilter – Monate",
-          "air_filter_km":      "Luftfilter – km-Intervall",
-          "air_filter_months":  "Luftfilter – Monate",
-          "spark_plugs_km":     "Zündkerzen – km-Intervall",
-          "spark_plugs_months": "Zündkerzen – Monate",
-          "fuel_filter_km":     "Kraftstofffilter – km-Intervall",
-          "fuel_filter_months": "Kraftstofffilter – Monate",
-          "gearbox_km":         "Getriebeöl – km-Intervall",
-          "haldex_km":          "Haldex-Öl – km-Intervall",
-          "haldex_months":      "Haldex-Öl – Monate",
-          "ac_months":          "Klimawartung – Monate",
-          "hu_months":          "HU/AU – Monate"
+        "title": "Intervalle",
+        "description": "Richtwerte – bitte im Serviceheft prüfen. 0 = diese Achse nicht überwachen. Die Hauptuntersuchung richtet sich nach dem gewählten Land. Keine Haftung für falsche Werte.",
+        "sections": {
+          "oil": {
+            "name": "Ölwechsel",
+            "data": {
+              "km": "Strecke",
+              "months": "Monate"
+            }
+          },
+          "inspection": {
+            "name": "Inspektion",
+            "data": {
+              "km": "Strecke",
+              "months": "Monate"
+            }
+          },
+          "brake_fluid": {
+            "name": "Bremsflüssigkeit",
+            "data": {
+              "months": "Monate"
+            }
+          },
+          "cabin_filter": {
+            "name": "Innenraumfilter",
+            "data": {
+              "km": "Strecke",
+              "months": "Monate"
+            }
+          },
+          "air_filter": {
+            "name": "Luftfilter",
+            "data": {
+              "km": "Strecke",
+              "months": "Monate"
+            }
+          },
+          "spark_plugs": {
+            "name": "Zündkerzen",
+            "data": {
+              "km": "Strecke",
+              "months": "Monate"
+            }
+          },
+          "fuel_filter": {
+            "name": "Kraftstofffilter",
+            "data": {
+              "km": "Strecke",
+              "months": "Monate"
+            }
+          },
+          "gearbox": {
+            "name": "Getriebeöl",
+            "data": {
+              "km": "Strecke"
+            }
+          },
+          "haldex": {
+            "name": "Haldex-Öl",
+            "data": {
+              "km": "Strecke",
+              "months": "Monate"
+            }
+          },
+          "ac": {
+            "name": "Klimawartung",
+            "data": {
+              "months": "Monate"
+            }
+          },
+          "hu": {
+            "name": "Hauptuntersuchung (HU/AU)",
+            "data": {
+              "months": "Monate"
+            }
+          }
+        }
+      },
+      "settings": {
+        "title": "Warnschwellen & Reifen",
+        "description": "Lege fest, wann ein Service gelb (bald fällig) oder rot (fällig) wird und wie der Reifenverschleiß berechnet wird.",
+        "sections": {
+          "due_thresholds": {
+            "name": "Wann wird ein Service gelb / rot?",
+            "data": {
+              "soon_km": "„Bald fällig“ unter dieser Reststrecke",
+              "soon_months": "„Bald fällig“ bei weniger als … Monaten Rest",
+              "due_km": "„Fällig“ unter dieser Reststrecke",
+              "due_months": "„Fällig“ bei weniger als … Monaten Rest"
+            },
+            "data_description": {
+              "soon_months": "Unabhängig davon wird ein Service bei 70 % des Intervalls gelb und bei 90 % rot."
+            }
+          },
+          "tires": {
+            "name": "Reifen",
+            "data": {
+              "tire_wear_mm_per_10000km": "Reifenverschleiß pro 10.000 km",
+              "tire_warn_summer_mm": "Warngrenze Sommerreifen",
+              "tire_warn_winter_mm": "Warngrenze Winter-/Ganzjahresreifen",
+              "tire_legal_min_mm": "Gesetzliche Mindestprofiltiefe"
+            },
+            "data_description": {
+              "tire_wear_mm_per_10000km": "Üblich: 1,0–2,0 mm. Sportliche Fahrweise und schwere Fahrzeuge verschleißen schneller."
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "invalid_date": "Ungültiges Datum.",
+      "date_in_future": "Das Datum liegt in der Zukunft.",
+      "vin_length": "Die Fahrgestellnummer muss genau 17 Zeichen haben.",
+      "no_service_selected": "Bitte mindestens einen Service-Punkt auswählen.",
+      "hu_in_future": "Das Datum der letzten HU/AU liegt in der Zukunft.",
+      "required": "Pflichtfeld."
+    }
+  },
+  "selector": {
+    "month": {
+      "options": {
+        "1": "Januar",
+        "2": "Februar",
+        "3": "März",
+        "4": "April",
+        "5": "Mai",
+        "6": "Juni",
+        "7": "Juli",
+        "8": "August",
+        "9": "September",
+        "10": "Oktober",
+        "11": "November",
+        "12": "Dezember"
+      }
+    },
+    "fuel_type": {
+      "options": {
+        "petrol": "Benzin",
+        "diesel": "Diesel",
+        "hybrid": "Hybrid",
+        "electric": "Elektro",
+        "other": "Sonstiges / LPG / CNG"
+      }
+    },
+    "country": {
+      "options": {
+        "DE": "Deutschland – HU/AU (3 / 2 Jahre)",
+        "AT": "Österreich – Pickerl §57a (3/2/1; ab 05/2027 4/2/2/2/1)",
+        "CH": "Schweiz – MFK (5/3/2)",
+        "NL": "Niederlande – APK (4/2/2/1; Diesel 3/1)",
+        "GB": "Großbritannien – MOT (3/1)",
+        "FR": "Frankreich – Contrôle technique (4/2)",
+        "IT": "Italien – Revisione (4/2)",
+        "ES": "Spanien – ITV (4/2; ab 10 Jahren jährlich)",
+        "LU": "Luxemburg – Contrôle technique (4/2/1)",
+        "custom": "Eigenes Intervall"
+      }
+    },
+    "distance_unit": {
+      "options": {
+        "km": "Kilometer",
+        "mi": "Meilen"
+      }
+    },
+    "service_point": {
+      "options": {
+        "oil": "Ölwechsel",
+        "inspection": "Inspektion",
+        "brake_fluid": "Bremsflüssigkeit",
+        "cabin_filter": "Innenraumfilter",
+        "air_filter": "Luftfilter",
+        "spark_plugs": "Zündkerzen (nur Benziner)",
+        "fuel_filter": "Kraftstofffilter (nur Diesel)",
+        "gearbox": "Getriebeöl",
+        "haldex": "Haldex-Öl (nur Allrad)",
+        "ac": "Klimawartung",
+        "hu": "Hauptuntersuchung (HU/AU)"
+      }
+    },
+    "repair_category": {
+      "options": {
+        "brakes_front": "Bremsbeläge vorne",
+        "brakes_rear": "Bremsbeläge hinten",
+        "brakes_full": "Bremsen komplett",
+        "discs_front": "Bremsscheiben vorne",
+        "discs_rear": "Bremsscheiben hinten",
+        "shock_front": "Stoßdämpfer vorne",
+        "shock_rear": "Stoßdämpfer hinten",
+        "timing_belt": "Zahnriemen",
+        "battery": "Batterie",
+        "clutch": "Kupplung",
+        "exhaust": "Abgasanlage",
+        "suspension": "Fahrwerk / Lenkung",
+        "wipers": "Wischerblätter",
+        "lights": "Beleuchtung",
+        "bodywork": "Karosserie / Scheiben",
+        "other": "Sonstiges"
+      }
+    },
+    "tire_type": {
+      "options": {
+        "summer": "Sommerreifen",
+        "winter": "Winterreifen",
+        "allseason": "Ganzjahresreifen"
+      }
+    },
+    "tire_axle": {
+      "options": {
+        "all": "Alle vier",
+        "front": "Vorderachse",
+        "rear": "Hinterachse"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "oil": {
+        "name": "Ölwechsel",
+        "state": {
+          "ok": "OK",
+          "watch": "Im Blick",
+          "soon": "Bald fällig",
+          "due": "Fällig",
+          "overdue": "Überfällig"
+        }
+      },
+      "inspection": {
+        "name": "Inspektion",
+        "state": {
+          "ok": "OK",
+          "watch": "Im Blick",
+          "soon": "Bald fällig",
+          "due": "Fällig",
+          "overdue": "Überfällig"
+        }
+      },
+      "brake_fluid": {
+        "name": "Bremsflüssigkeit",
+        "state": {
+          "ok": "OK",
+          "watch": "Im Blick",
+          "soon": "Bald fällig",
+          "due": "Fällig",
+          "overdue": "Überfällig"
+        }
+      },
+      "cabin_filter": {
+        "name": "Innenraumfilter",
+        "state": {
+          "ok": "OK",
+          "watch": "Im Blick",
+          "soon": "Bald fällig",
+          "due": "Fällig",
+          "overdue": "Überfällig"
+        }
+      },
+      "air_filter": {
+        "name": "Luftfilter",
+        "state": {
+          "ok": "OK",
+          "watch": "Im Blick",
+          "soon": "Bald fällig",
+          "due": "Fällig",
+          "overdue": "Überfällig"
+        }
+      },
+      "spark_plugs": {
+        "name": "Zündkerzen",
+        "state": {
+          "ok": "OK",
+          "watch": "Im Blick",
+          "soon": "Bald fällig",
+          "due": "Fällig",
+          "overdue": "Überfällig"
+        }
+      },
+      "fuel_filter": {
+        "name": "Kraftstofffilter",
+        "state": {
+          "ok": "OK",
+          "watch": "Im Blick",
+          "soon": "Bald fällig",
+          "due": "Fällig",
+          "overdue": "Überfällig"
+        }
+      },
+      "gearbox": {
+        "name": "Getriebeöl",
+        "state": {
+          "ok": "OK",
+          "watch": "Im Blick",
+          "soon": "Bald fällig",
+          "due": "Fällig",
+          "overdue": "Überfällig"
+        }
+      },
+      "haldex": {
+        "name": "Haldex-Öl",
+        "state": {
+          "ok": "OK",
+          "watch": "Im Blick",
+          "soon": "Bald fällig",
+          "due": "Fällig",
+          "overdue": "Überfällig"
+        }
+      },
+      "ac": {
+        "name": "Klimawartung",
+        "state": {
+          "ok": "OK",
+          "watch": "Im Blick",
+          "soon": "Bald fällig",
+          "due": "Fällig",
+          "overdue": "Überfällig"
+        }
+      },
+      "hu": {
+        "name": "Hauptuntersuchung ({inspection})",
+        "state": {
+          "ok": "OK",
+          "watch": "Im Blick",
+          "soon": "Bald fällig",
+          "due": "Fällig",
+          "overdue": "Überfällig"
+        }
+      },
+      "next_service": {
+        "name": "Nächster Service",
+        "state": {
+          "oil": "Ölwechsel",
+          "inspection": "Inspektion",
+          "brake_fluid": "Bremsflüssigkeit",
+          "cabin_filter": "Innenraumfilter",
+          "air_filter": "Luftfilter",
+          "spark_plugs": "Zündkerzen",
+          "fuel_filter": "Kraftstofffilter",
+          "gearbox": "Getriebeöl",
+          "haldex": "Haldex-Öl",
+          "ac": "Klimawartung",
+          "hu": "Hauptuntersuchung (HU/AU)"
+        }
+      },
+      "odometer": {
+        "name": "Kilometerstand"
+      },
+      "total_cost": {
+        "name": "Gesamtkosten"
+      },
+      "tire_vl": {
+        "name": "Reifen vorne links"
+      },
+      "tire_vr": {
+        "name": "Reifen vorne rechts"
+      },
+      "tire_hl": {
+        "name": "Reifen hinten links"
+      },
+      "tire_hr": {
+        "name": "Reifen hinten rechts"
+      }
+    },
+    "binary_sensor": {
+      "oil_due": {
+        "name": "Ölwechsel fällig"
+      },
+      "inspection_due": {
+        "name": "Inspektion fällig"
+      },
+      "brake_fluid_due": {
+        "name": "Bremsflüssigkeit fällig"
+      },
+      "cabin_filter_due": {
+        "name": "Innenraumfilter fällig"
+      },
+      "air_filter_due": {
+        "name": "Luftfilter fällig"
+      },
+      "spark_plugs_due": {
+        "name": "Zündkerzen fällig"
+      },
+      "fuel_filter_due": {
+        "name": "Kraftstofffilter fällig"
+      },
+      "gearbox_due": {
+        "name": "Getriebeöl fällig"
+      },
+      "haldex_due": {
+        "name": "Haldex-Öl fällig"
+      },
+      "ac_due": {
+        "name": "Klimawartung fällig"
+      },
+      "hu_due": {
+        "name": "Hauptuntersuchung ({inspection}) fällig"
+      },
+      "any_due": {
+        "name": "Service fällig"
+      }
+    }
+  },
+  "exceptions": {
+    "vehicle_not_found": {
+      "message": "Fahrzeug „{vehicle}“ wurde nicht gefunden. Wähle das Gerät des Fahrzeugs oder nutze das Attribut vehicle_id einer seiner Entitäten."
+    },
+    "tire_set_not_found": {
+      "message": "Kein eingelagerter Reifensatz gefunden. Den Satz einmal über „Reifen eintragen“ anlegen."
+    },
+    "tire_set_mounted": {
+      "message": "Dieser Reifensatz ist bereits montiert."
+    }
+  },
+  "services": {
+    "add_service_entry": {
+      "name": "Serviceeintrag hinzufügen",
+      "description": "Trägt einen durchgeführten Service in die Historie ein.",
+      "fields": {
+        "device_id": {
+          "name": "Fahrzeug",
+          "description": "Das Fahrzeug (Gerät). Alternativ vehicle_id verwenden."
+        },
+        "vehicle_id": {
+          "name": "Fahrzeug-ID",
+          "description": "Alternative zum Gerät: das Attribut vehicle_id einer beliebigen Entität des Fahrzeugs."
+        },
+        "entry_date": {
+          "name": "Datum",
+          "description": "Datum der Durchführung."
+        },
+        "km": {
+          "name": "Tachostand",
+          "description": "Tachostand zu diesem Zeitpunkt, in der Einheit des Fahrzeugs (km oder Meilen)."
+        },
+        "services": {
+          "name": "Service-Punkte",
+          "description": "Welche Arbeiten durchgeführt wurden."
+        },
+        "notes": {
+          "name": "Notizen",
+          "description": "Freitext, z. B. Werkstatt oder verbaute Teile."
+        },
+        "cost": {
+          "name": "Kosten",
+          "description": "Kosten in der Währung deines Home Assistant."
+        }
+      }
+    },
+    "update_km": {
+      "name": "Kilometerstand setzen",
+      "description": "Setzt den aktuellen Kilometerstand eines Fahrzeugs.",
+      "fields": {
+        "device_id": {
+          "name": "Fahrzeug",
+          "description": "Das Fahrzeug (Gerät). Alternativ vehicle_id verwenden."
+        },
+        "vehicle_id": {
+          "name": "Fahrzeug-ID",
+          "description": "Alternative zum Gerät: das Attribut vehicle_id einer beliebigen Entität des Fahrzeugs."
+        },
+        "km": {
+          "name": "Tachostand",
+          "description": "Tachostand zu diesem Zeitpunkt, in der Einheit des Fahrzeugs (km oder Meilen)."
+        }
+      }
+    },
+    "add_repair": {
+      "name": "Reparatur hinzufügen",
+      "description": "Dokumentiert eine Reparatur oder ein Verschleißteil.",
+      "fields": {
+        "device_id": {
+          "name": "Fahrzeug",
+          "description": "Das Fahrzeug (Gerät). Alternativ vehicle_id verwenden."
+        },
+        "vehicle_id": {
+          "name": "Fahrzeug-ID",
+          "description": "Alternative zum Gerät: das Attribut vehicle_id einer beliebigen Entität des Fahrzeugs."
+        },
+        "entry_date": {
+          "name": "Datum",
+          "description": "Datum der Durchführung."
+        },
+        "km": {
+          "name": "Tachostand",
+          "description": "Tachostand zu diesem Zeitpunkt, in der Einheit des Fahrzeugs (km oder Meilen)."
+        },
+        "category": {
+          "name": "Kategorie",
+          "description": "Art der Reparatur."
+        },
+        "description": {
+          "name": "Beschreibung",
+          "description": "Freitext zur Reparatur."
+        },
+        "cost": {
+          "name": "Kosten",
+          "description": "Kosten in der Währung deines Home Assistant."
+        }
+      }
+    },
+    "add_tire": {
+      "name": "Reifen eintragen",
+      "description": "Legt einen neuen Reifensatz mit Profiltiefen an.",
+      "fields": {
+        "device_id": {
+          "name": "Fahrzeug",
+          "description": "Das Fahrzeug (Gerät). Alternativ vehicle_id verwenden."
+        },
+        "vehicle_id": {
+          "name": "Fahrzeug-ID",
+          "description": "Alternative zum Gerät: das Attribut vehicle_id einer beliebigen Entität des Fahrzeugs."
+        },
+        "entry_date": {
+          "name": "Datum",
+          "description": "Datum der Durchführung."
+        },
+        "km": {
+          "name": "Tachostand",
+          "description": "Tachostand zu diesem Zeitpunkt, in der Einheit des Fahrzeugs (km oder Meilen)."
+        },
+        "type": {
+          "name": "Reifentyp",
+          "description": "Sommer-, Winter- oder Ganzjahresreifen."
+        },
+        "axle": {
+          "name": "Achse",
+          "description": "Wo der Satz montiert ist."
+        },
+        "width": {
+          "name": "Breite",
+          "description": "Reifenbreite in mm, z. B. 205."
+        },
+        "ratio": {
+          "name": "Querschnitt",
+          "description": "Höhen-Breiten-Verhältnis in Prozent, z. B. 55."
+        },
+        "rim": {
+          "name": "Felgengröße",
+          "description": "Felgendurchmesser in Zoll, z. B. 16."
+        },
+        "brand": {
+          "name": "Marke",
+          "description": "Reifenhersteller."
+        },
+        "dot": {
+          "name": "DOT",
+          "description": "Produktionswoche und -jahr, z. B. 2323 = KW 23/2023."
+        },
+        "cost": {
+          "name": "Kosten",
+          "description": "Kosten in der Währung deines Home Assistant."
+        },
+        "vl": {
+          "name": "Profil vorne links",
+          "description": "Profiltiefe in mm."
+        },
+        "vr": {
+          "name": "Profil vorne rechts",
+          "description": "Profiltiefe in mm."
+        },
+        "hl": {
+          "name": "Profil hinten links",
+          "description": "Profiltiefe in mm."
+        },
+        "hr": {
+          "name": "Profil hinten rechts",
+          "description": "Profiltiefe in mm."
+        }
+      }
+    },
+    "swap_tires": {
+      "name": "Reifen wechseln",
+      "description": "Montiert einen eingelagerten Reifensatz wieder (z. B. Winterreifen im Herbst). Größe, Marke und DOT werden übernommen, der Verschleiß rechnet ab dem letzten Profil weiter.",
+      "fields": {
+        "device_id": {
+          "name": "Fahrzeug",
+          "description": "Das Fahrzeug (Gerät). Alternativ vehicle_id verwenden."
+        },
+        "vehicle_id": {
+          "name": "Fahrzeug-ID",
+          "description": "Alternative zum Gerät: das Attribut vehicle_id einer beliebigen Entität des Fahrzeugs."
+        },
+        "tire_type": {
+          "name": "Reifentyp",
+          "description": "Den zuletzt eingelagerten Satz dieses Typs montieren, z. B. Winter. Leer lassen, wenn eine Satz-ID angegeben ist."
+        },
+        "set_id": {
+          "name": "Reifensatz-ID",
+          "description": "Ein bestimmter eingelagerter Satz (Attribut set_id). Meist nicht nötig – besser den Reifentyp wählen."
+        },
+        "entry_date": {
+          "name": "Datum",
+          "description": "Tag des Wechsels. Standard: heute."
+        },
+        "km": {
+          "name": "Tachostand",
+          "description": "Tachostand beim Wechsel, in der Einheit des Fahrzeugs. Standard: aktueller Stand."
+        },
+        "cost": {
+          "name": "Kosten",
+          "description": "Kosten des Wechsels, z. B. Montage oder Einlagerung."
         }
       }
     }

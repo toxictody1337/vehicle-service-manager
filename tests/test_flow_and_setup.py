@@ -344,7 +344,7 @@ async def test_country_and_miles(hass: HomeAssistant) -> None:
     from homeassistant.setup import async_setup_component
     assert await async_setup_component(hass, "http", {})
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
-    form = dict(VEHICLE_FORM, country="AT", distance_unit="mi", km=10000,
+    form = dict(VEHICLE_FORM, country="at", distance_unit="mi", km=10000,
                 last_inspection={"hu_known": False}, details={})
     result = await hass.config_entries.flow.async_configure(result["flow_id"], form)
     assert result["step_id"] == "services"

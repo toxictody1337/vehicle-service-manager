@@ -32,7 +32,11 @@ jobs:
         with:
           python-version: "3.13"
       - name: Install
-        run: pip install -r requirements_test.txt
+        run: |
+          pip install -r requirements_test.txt
+          # The integration depends on "frontend"; install the frontend build
+          # matching the Home Assistant version the test plugin pulled in.
+          pip install "$(python -c "import json, pathlib, homeassistant.components.frontend as f; print(json.loads((pathlib.Path(f.__file__).parent / 'manifest.json').read_text())['requirements'][0])")"
       - name: Pytest
         run: pytest -q
 

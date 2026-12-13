@@ -121,10 +121,21 @@ def _services_selector() -> selector.SelectSelector:
     )
 
 
+def _country_option(country: str | None) -> str:
+    """Selector values must be lowercase (translation keys); stored values are ISO codes."""
+    return (country or COUNTRY_CUSTOM).lower()
+
+
+def _country_from_option(option: str | None) -> str:
+    if not option or option == COUNTRY_CUSTOM:
+        return COUNTRY_CUSTOM
+    return option.upper()
+
+
 def _country_selector() -> selector.SelectSelector:
     return selector.SelectSelector(
         selector.SelectSelectorConfig(
-            options=INSPECTION_COUNTRIES,
+            options=[_country_option(c) for c in INSPECTION_COUNTRIES],
             mode=selector.SelectSelectorMode.DROPDOWN,
             translation_key="country",
         )
@@ -187,7 +198,7 @@ def _vehicle_schema(
         vol.Required(CONF_FUEL, default=current.get(CONF_FUEL) or FUEL_OTHER): _fuel_selector(),
         vol.Required("ez_month", default=str(ez.month) if ez else "1"): _month_selector(),
         vol.Required("ez_year", default=str(ez.year) if ez else str(today.year - 3)): _year_selector(),
-        vol.Required(CONF_COUNTRY, default=current.get(CONF_COUNTRY) or country): _country_selector(),
+        vol.Required(CONF_COUNTRY, default=_country_option(current.get(CONF_COUNTRY) or country)): _country_selector(),
         vol.Required(CONF_UNIT, default=unit): _unit_selector(),
         vol.Required(CONF_KM, default=from_km(current.get(CONF_KM, 0), unit)): _ODOMETER_SELECTOR,
         vol.Required(SECTION_DETAILS): section(
@@ -242,7 +253,7 @@ def _parse_vehicle(user_input: dict[str, Any], errors: dict[str, str]) -> dict[s
         CONF_MAKE: make,
         CONF_MODEL: model,
         CONF_FUEL: user_input.get(CONF_FUEL) or FUEL_OTHER,
-        CONF_COUNTRY: user_input.get(CONF_COUNTRY) or COUNTRY_CUSTOM,
+        CONF_COUNTRY: _country_from_option(user_input.get(CONF_COUNTRY)),
         CONF_UNIT: unit,
         CONF_KM: to_km(user_input.get(CONF_KM), unit),
         CONF_PLATE: (details.get(CONF_PLATE) or "").strip(),

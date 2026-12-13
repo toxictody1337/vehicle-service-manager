@@ -357,15 +357,15 @@
     },
     "country": {
       "options": {
-        "DE": "Deutschland – HU/AU (3 / 2 Jahre)",
-        "AT": "Österreich – Pickerl §57a (3/2/1; ab 05/2027 4/2/2/2/1)",
-        "CH": "Schweiz – MFK (5/3/2)",
-        "NL": "Niederlande – APK (4/2/2/1; Diesel 3/1)",
-        "GB": "Großbritannien – MOT (3/1)",
-        "FR": "Frankreich – Contrôle technique (4/2)",
-        "IT": "Italien – Revisione (4/2)",
-        "ES": "Spanien – ITV (4/2; ab 10 Jahren jährlich)",
-        "LU": "Luxemburg – Contrôle technique (4/2/1)",
+        "de": "Deutschland – HU/AU (3 / 2 Jahre)",
+        "at": "Österreich – Pickerl §57a (3/2/1; ab 05/2027 4/2/2/2/1)",
+        "ch": "Schweiz – MFK (5/3/2)",
+        "nl": "Niederlande – APK (4/2/2/1; Diesel 3/1)",
+        "gb": "Großbritannien – MOT (3/1)",
+        "fr": "Frankreich – Contrôle technique (4/2)",
+        "it": "Italien – Revisione (4/2)",
+        "es": "Spanien – ITV (4/2; ab 10 Jahren jährlich)",
+        "lu": "Luxemburg – Contrôle technique (4/2/1)",
         "custom": "Eigenes Intervall"
       }
     },

@@ -1,37 +1,38 @@
 add_service_entry:
-  name: Service-Eintrag hinzufügen
-  description: >
-    Fügt einen Service-Eintrag zur Historie eines Fahrzeugs hinzu und aktualisiert
-    den Zeitpunkt des letzten Services für die angegebenen Service-Punkte.
   fields:
+    device_id:
+      required: false
+      selector:
+        device:
+          integration: vehicle_service
     vehicle_id:
-      name: Fahrzeug-ID
-      description: Die interne UUID des Fahrzeugs (aus den Entity-Attributen).
-      required: true
+      required: false
+      advanced: true
+      example: "3f2a1c9b8d7e4f5a"
       selector:
         text:
     entry_date:
-      name: Datum
-      description: Datum des Services (Format YYYY-MM-DD).
       required: true
+      example: "2026-03-15"
       selector:
         date:
     km:
-      name: Kilometerstand
-      description: Kilometerstand bei Durchführung des Services.
       required: true
+      example: 79500
       selector:
         number:
           min: 0
-          max: 9999999
+          max: 3000000
+          step: 1
+          mode: box
           unit_of_measurement: km
     services:
-      name: Service-Punkte
-      description: Liste der durchgeführten Service-Punkte (z.B. ["oil", "inspection"]).
       required: true
+      example: '["oil", "inspection"]'
       selector:
         select:
           multiple: true
+          translation_key: service_point
           options:
             - oil
             - inspection
@@ -45,61 +46,77 @@ add_service_entry:
             - ac
             - hu
     notes:
-      name: Notizen
-      description: Optionale Notizen zum Service (z.B. Werkstattname).
       required: false
       selector:
         text:
-
-update_km:
-  name: Kilometerstand aktualisieren
-  description: >
-    Aktualisiert den Kilometerstand eines Fahrzeugs manuell.
-    (Bei konfigurierter KM-Entität wird der Stand automatisch übernommen.)
-  fields:
-    vehicle_id:
-      name: Fahrzeug-ID
-      description: Die interne UUID des Fahrzeugs.
-      required: true
-      selector:
-        text:
-    km:
-      name: Kilometerstand
-      description: Neuer Kilometerstand.
-      required: true
+    cost:
+      required: false
+      example: 249.9
       selector:
         number:
           min: 0
-          max: 9999999
+          max: 100000
+          step: 0.01
+          mode: box
+
+update_km:
+  fields:
+    device_id:
+      required: false
+      selector:
+        device:
+          integration: vehicle_service
+    vehicle_id:
+      required: false
+      advanced: true
+      example: "3f2a1c9b8d7e4f5a"
+      selector:
+        text:
+    km:
+      required: true
+      example: 80000
+      selector:
+        number:
+          min: 0
+          max: 3000000
+          step: 1
+          mode: box
           unit_of_measurement: km
 
 add_repair:
-  name: Reparatur hinzufügen
-  description: Fügt einen Reparatur- oder Verschleißeintrag hinzu.
   fields:
+    device_id:
+      required: false
+      selector:
+        device:
+          integration: vehicle_service
     vehicle_id:
-      name: Fahrzeug-ID
-      required: true
+      required: false
+      advanced: true
+      example: "3f2a1c9b8d7e4f5a"
       selector:
         text:
     entry_date:
-      name: Datum
       required: true
+      example: "2026-03-15"
       selector:
         date:
     km:
-      name: Kilometerstand
       required: true
+      example: 79500
       selector:
         number:
           min: 0
-          max: 9999999
+          max: 3000000
+          step: 1
+          mode: box
           unit_of_measurement: km
     category:
-      name: Kategorie
       required: true
+      example: brakes_front
       selector:
         select:
+          translation_key: repair_category
           options:
             - brakes_front
             - brakes_rear
@@ -111,100 +128,214 @@ add_repair:
             - timing_belt
             - battery
             - clutch
+            - exhaust
+            - suspension
+            - wipers
+            - lights
+            - bodywork
             - other
     description:
-      name: Beschreibung
       required: false
       selector:
         text:
     cost:
-      name: Kosten (€)
       required: false
+      example: 180
       selector:
         number:
           min: 0
-          max: 99999
-          unit_of_measurement: "€"
+          max: 100000
+          step: 0.01
+          mode: box
 
 add_tire:
-  name: Reifen eintragen
-  description: Trägt einen neuen Reifensatz ein.
   fields:
+    device_id:
+      required: false
+      selector:
+        device:
+          integration: vehicle_service
     vehicle_id:
-      name: Fahrzeug-ID
-      required: true
+      required: false
+      advanced: true
+      example: "3f2a1c9b8d7e4f5a"
       selector:
         text:
     entry_date:
-      name: Datum (Aufziehen)
       required: true
+      example: "2026-04-01"
       selector:
         date:
     km:
-      name: Kilometerstand beim Aufziehen
       required: true
+      example: 80000
       selector:
         number:
           min: 0
-          max: 9999999
+          max: 3000000
+          step: 1
+          mode: box
           unit_of_measurement: km
     type:
-      name: Reifentyp
       required: true
+      example: summer
       selector:
         select:
+          translation_key: tire_type
           options:
             - summer
             - winter
             - allseason
     axle:
-      name: Achse
       required: true
+      example: all
       selector:
         select:
+          translation_key: tire_axle
           options:
             - all
             - front
             - rear
-    brand:
-      name: Marke / Hersteller
+    width:
       required: false
+      example: 205
+      selector:
+        number:
+          min: 100
+          max: 400
+          step: 5
+          mode: box
+          unit_of_measurement: mm
+    ratio:
+      required: false
+      example: 55
+      selector:
+        number:
+          min: 20
+          max: 90
+          step: 5
+          mode: box
+          unit_of_measurement: "%"
+    rim:
+      required: false
+      example: 16
+      selector:
+        number:
+          min: 10
+          max: 26
+          step: 1
+          mode: box
+          unit_of_measurement: "in"
+    brand:
+      required: false
+      example: Michelin
       selector:
         text:
     dot:
-      name: DOT-Code (4 Ziffern)
       required: false
+      example: "2323"
       selector:
         text:
+    cost:
+      required: false
+      example: 480
+      selector:
+        number:
+          min: 0
+          max: 100000
+          step: 0.01
+          mode: box
     vl:
-      name: Profiltiefe VL (mm)
       required: false
+      example: 8.0
       selector:
         number:
           min: 0
-          max: 12
-          step: 0.5
+          max: 15
+          step: 0.1
+          mode: box
+          unit_of_measurement: mm
     vr:
-      name: Profiltiefe VR (mm)
       required: false
+      example: 8.0
       selector:
         number:
           min: 0
-          max: 12
-          step: 0.5
+          max: 15
+          step: 0.1
+          mode: box
+          unit_of_measurement: mm
     hl:
-      name: Profiltiefe HL (mm)
       required: false
+      example: 8.0
       selector:
         number:
           min: 0
-          max: 12
-          step: 0.5
+          max: 15
+          step: 0.1
+          mode: box
+          unit_of_measurement: mm
     hr:
-      name: Profiltiefe HR (mm)
       required: false
+      example: 8.0
       selector:
         number:
           min: 0
-          max: 12
-          step: 0.5
+          max: 15
+          step: 0.1
+          mode: box
+          unit_of_measurement: mm
+
+swap_tires:
+  fields:
+    device_id:
+      required: false
+      selector:
+        device:
+          integration: vehicle_service
+    vehicle_id:
+      required: false
+      advanced: true
+      example: "3f2a1c9b8d7e4f5a"
+      selector:
+        text:
+    tire_type:
+      required: false
+      example: winter
+      selector:
+        select:
+          translation_key: tire_type
+          options:
+            - summer
+            - winter
+            - allseason
+    set_id:
+      required: false
+      advanced: true
+      example: "9c1e2f3a4b5d"
+      selector:
+        text:
+    entry_date:
+      required: false
+      example: "2026-10-20"
+      selector:
+        date:
+    km:
+      required: false
+      example: 101200
+      selector:
+        number:
+          min: 0
+          max: 3000000
+          step: 1
+          mode: box
+          unit_of_measurement: km
+    cost:
+      required: false
+      example: 40
+      selector:
+        number:
+          min: 0
+          max: 100000
+          step: 0.01
+          mode: box

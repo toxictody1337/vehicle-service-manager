@@ -1,0 +1,817 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Ajouter un véhicule",
+        "description": "Seules les informations de base sont nécessaires. Le reste est facultatif et modifiable plus tard.",
+        "data": {
+          "make": "Marque",
+          "model": "Modèle",
+          "fuel_type": "Motorisation",
+          "ez_month": "Première immatriculation – mois",
+          "ez_year": "Première immatriculation – année",
+          "country": "Pays (règles de contrôle)",
+          "distance_unit": "Unité de distance",
+          "km": "Kilométrage actuel"
+        },
+        "data_description": {
+          "make": "p. ex. Peugeot",
+          "model": "p. ex. 308 SW",
+          "fuel_type": "Sert à présélectionner les points d’entretien adaptés.",
+          "country": "Détermine l’échéance du contrôle technique (premier contrôle puis intervalles selon l’âge du véhicule). « Personnalisé » utilise votre propre intervalle.",
+          "distance_unit": "Kilométrage, intervalles et carte utilisent cette unité. Modifiable plus tard ; les données sont converties.",
+          "km": "Dans l’unité choisie ci-dessus. Base des intervalles de distance tant qu’aucun entretien n’est enregistré."
+        },
+        "sections": {
+          "details": {
+            "name": "Plus de détails (facultatif)",
+            "description": "Immatriculation, kilométrage en direct, VIN",
+            "data": {
+              "plate": "Immatriculation",
+              "entity_km": "Capteur de kilométrage (en direct)",
+              "vin": "Numéro VIN",
+              "hsn": "Code type (CNIT)"
+            },
+            "data_description": {
+              "entity_km": "Facultatif. Capteur qui fournit le kilométrage, p. ex. via une intégration véhicule ou un dongle OBD. Les miles sont convertis.",
+              "vin": "Facultatif. 17 caractères. Empêche d’ajouter deux fois le même véhicule."
+            }
+          },
+          "last_inspection": {
+            "name": "Dernier contrôle technique (facultatif)",
+            "data": {
+              "hu_known": "Je connais la date du dernier contrôle",
+              "hu_month": "Mois",
+              "hu_year": "Année",
+              "hu_km": "Kilométrage lors du contrôle"
+            },
+            "data_description": {
+              "hu_known": "Si coché, une entrée d’historique est créée pour calculer correctement le prochain contrôle."
+            }
+          }
+        }
+      },
+      "services": {
+        "title": "Points d’entretien",
+        "description": "Quels points d’entretien suivre pour {vehicle} ? La sélection dépend de la motorisation.",
+        "data": {
+          "services": "Points d’entretien",
+          "customize_intervals": "Ajuster les intervalles maintenant"
+        },
+        "data_description": {
+          "customize_intervals": "Laisser désactivé pour utiliser les intervalles recommandés. Modifiables à tout moment."
+        }
+      },
+      "intervals": {
+        "title": "Intervalles",
+        "description": "Valeurs indicatives – vérifiez votre carnet d’entretien. 0 = ne pas suivre cet axe. Le contrôle technique suit le pays choisi. Aucune garantie quant aux valeurs.",
+        "sections": {
+          "oil": {
+            "name": "Vidange",
+            "data": {
+              "km": "Distance",
+              "months": "Mois"
+            }
+          },
+          "inspection": {
+            "name": "Révision",
+            "data": {
+              "km": "Distance",
+              "months": "Mois"
+            }
+          },
+          "brake_fluid": {
+            "name": "Liquide de frein",
+            "data": {
+              "months": "Mois"
+            }
+          },
+          "cabin_filter": {
+            "name": "Filtre d’habitacle",
+            "data": {
+              "km": "Distance",
+              "months": "Mois"
+            }
+          },
+          "air_filter": {
+            "name": "Filtre à air",
+            "data": {
+              "km": "Distance",
+              "months": "Mois"
+            }
+          },
+          "spark_plugs": {
+            "name": "Bougies",
+            "data": {
+              "km": "Distance",
+              "months": "Mois"
+            }
+          },
+          "fuel_filter": {
+            "name": "Filtre à carburant",
+            "data": {
+              "km": "Distance",
+              "months": "Mois"
+            }
+          },
+          "gearbox": {
+            "name": "Huile de boîte de vitesses",
+            "data": {
+              "km": "Distance"
+            }
+          },
+          "haldex": {
+            "name": "Huile Haldex",
+            "data": {
+              "km": "Distance",
+              "months": "Mois"
+            }
+          },
+          "ac": {
+            "name": "Entretien de la climatisation",
+            "data": {
+              "months": "Mois"
+            }
+          },
+          "hu": {
+            "name": "Contrôle technique",
+            "data": {
+              "months": "Mois"
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "invalid_date": "Date invalide.",
+      "date_in_future": "La date est dans le futur.",
+      "vin_length": "Le VIN doit comporter exactement 17 caractères.",
+      "no_service_selected": "Sélectionnez au moins un point d’entretien.",
+      "hu_in_future": "La date du dernier contrôle est dans le futur.",
+      "required": "Obligatoire."
+    },
+    "abort": {
+      "already_configured": "Un véhicule avec ce VIN est déjà configuré."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Configurer le véhicule",
+        "description": "Que souhaitez-vous modifier ?",
+        "menu_options": {
+          "vehicle": "Données du véhicule",
+          "services": "Points d’entretien et intervalles",
+          "settings": "Seuils d’alerte et pneus"
+        }
+      },
+      "vehicle": {
+        "title": "Données du véhicule",
+        "description": "Les modifications sont appliquées immédiatement. L’historique est conservé.",
+        "data": {
+          "make": "Marque",
+          "model": "Modèle",
+          "fuel_type": "Motorisation",
+          "ez_month": "Première immatriculation – mois",
+          "ez_year": "Première immatriculation – année",
+          "country": "Pays (règles de contrôle)",
+          "distance_unit": "Unité de distance",
+          "km": "Kilométrage actuel"
+        },
+        "data_description": {
+          "make": "p. ex. Peugeot",
+          "model": "p. ex. 308 SW",
+          "fuel_type": "Sert à présélectionner les points d’entretien adaptés.",
+          "country": "Détermine l’échéance du contrôle technique (premier contrôle puis intervalles selon l’âge du véhicule). « Personnalisé » utilise votre propre intervalle.",
+          "distance_unit": "Kilométrage, intervalles et carte utilisent cette unité. Modifiable plus tard ; les données sont converties.",
+          "km": "Dans l’unité choisie ci-dessus. Base des intervalles de distance tant qu’aucun entretien n’est enregistré."
+        },
+        "sections": {
+          "details": {
+            "name": "Plus de détails (facultatif)",
+            "description": "Immatriculation, kilométrage en direct, VIN",
+            "data": {
+              "plate": "Immatriculation",
+              "entity_km": "Capteur de kilométrage (en direct)",
+              "vin": "Numéro VIN",
+              "hsn": "Code type (CNIT)"
+            },
+            "data_description": {
+              "entity_km": "Facultatif. Capteur qui fournit le kilométrage, p. ex. via une intégration véhicule ou un dongle OBD. Les miles sont convertis.",
+              "vin": "Facultatif. 17 caractères. Empêche d’ajouter deux fois le même véhicule."
+            }
+          }
+        }
+      },
+      "services": {
+        "title": "Points d’entretien",
+        "description": "Ajouter ou retirer des points. L’historique est conservé.",
+        "data": {
+          "services": "Points d’entretien"
+        }
+      },
+      "intervals": {
+        "title": "Intervalles",
+        "description": "Valeurs indicatives – vérifiez votre carnet d’entretien. 0 = ne pas suivre cet axe. Le contrôle technique suit le pays choisi. Aucune garantie quant aux valeurs.",
+        "sections": {
+          "oil": {
+            "name": "Vidange",
+            "data": {
+              "km": "Distance",
+              "months": "Mois"
+            }
+          },
+          "inspection": {
+            "name": "Révision",
+            "data": {
+              "km": "Distance",
+              "months": "Mois"
+            }
+          },
+          "brake_fluid": {
+            "name": "Liquide de frein",
+            "data": {
+              "months": "Mois"
+            }
+          },
+          "cabin_filter": {
+            "name": "Filtre d’habitacle",
+            "data": {
+              "km": "Distance",
+              "months": "Mois"
+            }
+          },
+          "air_filter": {
+            "name": "Filtre à air",
+            "data": {
+              "km": "Distance",
+              "months": "Mois"
+            }
+          },
+          "spark_plugs": {
+            "name": "Bougies",
+            "data": {
+              "km": "Distance",
+              "months": "Mois"
+            }
+          },
+          "fuel_filter": {
+            "name": "Filtre à carburant",
+            "data": {
+              "km": "Distance",
+              "months": "Mois"
+            }
+          },
+          "gearbox": {
+            "name": "Huile de boîte de vitesses",
+            "data": {
+              "km": "Distance"
+            }
+          },
+          "haldex": {
+            "name": "Huile Haldex",
+            "data": {
+              "km": "Distance",
+              "months": "Mois"
+            }
+          },
+          "ac": {
+            "name": "Entretien de la climatisation",
+            "data": {
+              "months": "Mois"
+            }
+          },
+          "hu": {
+            "name": "Contrôle technique",
+            "data": {
+              "months": "Mois"
+            }
+          }
+        }
+      },
+      "settings": {
+        "title": "Seuils d’alerte et pneus",
+        "description": "Définissez quand un entretien passe au jaune (bientôt dû) ou au rouge (à effectuer) et comment l’usure des pneus est estimée.",
+        "sections": {
+          "due_thresholds": {
+            "name": "Quand un entretien passe-t-il au jaune / rouge ?",
+            "data": {
+              "soon_km": "« Bientôt dû » sous cette distance restante",
+              "soon_months": "« Bientôt dû » à moins de … mois restants",
+              "due_km": "« À effectuer » sous cette distance restante",
+              "due_months": "« À effectuer » à moins de … mois restants"
+            },
+            "data_description": {
+              "soon_months": "Indépendamment de ces valeurs, un entretien passe au jaune à 70 % et au rouge à 90 % de son intervalle."
+            }
+          },
+          "tires": {
+            "name": "Pneus",
+            "data": {
+              "tire_wear_mm_per_10000km": "Usure des pneus pour 10 000 km",
+              "tire_warn_summer_mm": "Seuil d’alerte pneus été",
+              "tire_warn_winter_mm": "Seuil d’alerte pneus hiver / 4 saisons",
+              "tire_legal_min_mm": "Profondeur minimale légale"
+            },
+            "data_description": {
+              "tire_wear_mm_per_10000km": "Habituellement 1,0 à 2,0 mm. Conduite sportive et véhicules lourds usent plus vite."
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "invalid_date": "Date invalide.",
+      "date_in_future": "La date est dans le futur.",
+      "vin_length": "Le VIN doit comporter exactement 17 caractères.",
+      "no_service_selected": "Sélectionnez au moins un point d’entretien.",
+      "hu_in_future": "La date du dernier contrôle est dans le futur.",
+      "required": "Obligatoire."
+    }
+  },
+  "selector": {
+    "month": {
+      "options": {
+        "1": "Janvier",
+        "2": "Février",
+        "3": "Mars",
+        "4": "Avril",
+        "5": "Mai",
+        "6": "Juin",
+        "7": "Juillet",
+        "8": "Août",
+        "9": "Septembre",
+        "10": "Octobre",
+        "11": "Novembre",
+        "12": "Décembre"
+      }
+    },
+    "fuel_type": {
+      "options": {
+        "petrol": "Essence",
+        "diesel": "Diesel",
+        "hybrid": "Hybride",
+        "electric": "Électrique",
+        "other": "Autre / GPL / GNV"
+      }
+    },
+    "country": {
+      "options": {
+        "de": "Allemagne – HU/AU (3 / 2 ans)",
+        "at": "Autriche – Pickerl §57a (3/2/1 ; dès 05/2027 4/2/2/2/1)",
+        "ch": "Suisse – MFK (5/3/2)",
+        "nl": "Pays-Bas – APK (4/2/2/1 ; diesel 3/1)",
+        "gb": "Royaume-Uni – MOT (3/1)",
+        "fr": "France – Contrôle technique (4/2)",
+        "it": "Italie – Revisione (4/2)",
+        "es": "Espagne – ITV (4/2 ; annuel dès 10 ans)",
+        "lu": "Luxembourg – Contrôle technique (4/2/1)",
+        "custom": "Intervalle personnalisé"
+      }
+    },
+    "distance_unit": {
+      "options": {
+        "km": "Kilomètres",
+        "mi": "Miles"
+      }
+    },
+    "service_point": {
+      "options": {
+        "oil": "Vidange",
+        "inspection": "Révision",
+        "brake_fluid": "Liquide de frein",
+        "cabin_filter": "Filtre d’habitacle",
+        "air_filter": "Filtre à air",
+        "spark_plugs": "Bougies (essence uniquement)",
+        "fuel_filter": "Filtre à carburant (diesel uniquement)",
+        "gearbox": "Huile de boîte de vitesses",
+        "haldex": "Huile Haldex (4x4 uniquement)",
+        "ac": "Entretien de la climatisation",
+        "hu": "Contrôle technique"
+      }
+    },
+    "repair_category": {
+      "options": {
+        "brakes_front": "Plaquettes avant",
+        "brakes_rear": "Plaquettes arrière",
+        "brakes_full": "Freins complets",
+        "discs_front": "Disques avant",
+        "discs_rear": "Disques arrière",
+        "shock_front": "Amortisseurs avant",
+        "shock_rear": "Amortisseurs arrière",
+        "timing_belt": "Courroie de distribution",
+        "battery": "Batterie",
+        "clutch": "Embrayage",
+        "exhaust": "Échappement",
+        "suspension": "Train roulant / direction",
+        "wipers": "Balais d’essuie-glace",
+        "lights": "Éclairage",
+        "bodywork": "Carrosserie / vitrage",
+        "other": "Autre"
+      }
+    },
+    "tire_type": {
+      "options": {
+        "summer": "Pneus été",
+        "winter": "Pneus hiver",
+        "allseason": "Pneus 4 saisons"
+      }
+    },
+    "tire_axle": {
+      "options": {
+        "all": "Les quatre",
+        "front": "Essieu avant",
+        "rear": "Essieu arrière"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "oil": {
+        "name": "Vidange",
+        "state": {
+          "ok": "OK",
+          "watch": "À surveiller",
+          "soon": "Bientôt dû",
+          "due": "À effectuer",
+          "overdue": "En retard"
+        }
+      },
+      "inspection": {
+        "name": "Révision",
+        "state": {
+          "ok": "OK",
+          "watch": "À surveiller",
+          "soon": "Bientôt dû",
+          "due": "À effectuer",
+          "overdue": "En retard"
+        }
+      },
+      "brake_fluid": {
+        "name": "Liquide de frein",
+        "state": {
+          "ok": "OK",
+          "watch": "À surveiller",
+          "soon": "Bientôt dû",
+          "due": "À effectuer",
+          "overdue": "En retard"
+        }
+      },
+      "cabin_filter": {
+        "name": "Filtre d’habitacle",
+        "state": {
+          "ok": "OK",
+          "watch": "À surveiller",
+          "soon": "Bientôt dû",
+          "due": "À effectuer",
+          "overdue": "En retard"
+        }
+      },
+      "air_filter": {
+        "name": "Filtre à air",
+        "state": {
+          "ok": "OK",
+          "watch": "À surveiller",
+          "soon": "Bientôt dû",
+          "due": "À effectuer",
+          "overdue": "En retard"
+        }
+      },
+      "spark_plugs": {
+        "name": "Bougies",
+        "state": {
+          "ok": "OK",
+          "watch": "À surveiller",
+          "soon": "Bientôt dû",
+          "due": "À effectuer",
+          "overdue": "En retard"
+        }
+      },
+      "fuel_filter": {
+        "name": "Filtre à carburant",
+        "state": {
+          "ok": "OK",
+          "watch": "À surveiller",
+          "soon": "Bientôt dû",
+          "due": "À effectuer",
+          "overdue": "En retard"
+        }
+      },
+      "gearbox": {
+        "name": "Huile de boîte de vitesses",
+        "state": {
+          "ok": "OK",
+          "watch": "À surveiller",
+          "soon": "Bientôt dû",
+          "due": "À effectuer",
+          "overdue": "En retard"
+        }
+      },
+      "haldex": {
+        "name": "Huile Haldex",
+        "state": {
+          "ok": "OK",
+          "watch": "À surveiller",
+          "soon": "Bientôt dû",
+          "due": "À effectuer",
+          "overdue": "En retard"
+        }
+      },
+      "ac": {
+        "name": "Entretien de la climatisation",
+        "state": {
+          "ok": "OK",
+          "watch": "À surveiller",
+          "soon": "Bientôt dû",
+          "due": "À effectuer",
+          "overdue": "En retard"
+        }
+      },
+      "hu": {
+        "name": "Contrôle technique ({inspection})",
+        "state": {
+          "ok": "OK",
+          "watch": "À surveiller",
+          "soon": "Bientôt dû",
+          "due": "À effectuer",
+          "overdue": "En retard"
+        }
+      },
+      "next_service": {
+        "name": "Prochain entretien",
+        "state": {
+          "oil": "Vidange",
+          "inspection": "Révision",
+          "brake_fluid": "Liquide de frein",
+          "cabin_filter": "Filtre d’habitacle",
+          "air_filter": "Filtre à air",
+          "spark_plugs": "Bougies",
+          "fuel_filter": "Filtre à carburant",
+          "gearbox": "Huile de boîte de vitesses",
+          "haldex": "Huile Haldex",
+          "ac": "Entretien de la climatisation",
+          "hu": "Contrôle technique"
+        }
+      },
+      "odometer": {
+        "name": "Kilométrage"
+      },
+      "total_cost": {
+        "name": "Coût total"
+      },
+      "tire_vl": {
+        "name": "Pneu avant gauche"
+      },
+      "tire_vr": {
+        "name": "Pneu avant droit"
+      },
+      "tire_hl": {
+        "name": "Pneu arrière gauche"
+      },
+      "tire_hr": {
+        "name": "Pneu arrière droit"
+      }
+    },
+    "binary_sensor": {
+      "oil_due": {
+        "name": "Vidange à effectuer"
+      },
+      "inspection_due": {
+        "name": "Révision à effectuer"
+      },
+      "brake_fluid_due": {
+        "name": "Liquide de frein à effectuer"
+      },
+      "cabin_filter_due": {
+        "name": "Filtre d’habitacle à effectuer"
+      },
+      "air_filter_due": {
+        "name": "Filtre à air à effectuer"
+      },
+      "spark_plugs_due": {
+        "name": "Bougies à effectuer"
+      },
+      "fuel_filter_due": {
+        "name": "Filtre à carburant à effectuer"
+      },
+      "gearbox_due": {
+        "name": "Huile de boîte de vitesses à effectuer"
+      },
+      "haldex_due": {
+        "name": "Huile Haldex à effectuer"
+      },
+      "ac_due": {
+        "name": "Entretien de la climatisation à effectuer"
+      },
+      "hu_due": {
+        "name": "Contrôle technique ({inspection}) à effectuer"
+      },
+      "any_due": {
+        "name": "Entretien à effectuer"
+      }
+    }
+  },
+  "exceptions": {
+    "vehicle_not_found": {
+      "message": "Véhicule « {vehicle} » introuvable. Sélectionnez l’appareil du véhicule ou utilisez l’attribut vehicle_id de l’une de ses entités."
+    },
+    "tire_set_not_found": {
+      "message": "Aucun train de pneus stocké. Enregistrez-le une fois via « Ajouter des pneus »."
+    },
+    "tire_set_mounted": {
+      "message": "Ce train de pneus est déjà monté."
+    }
+  },
+  "services": {
+    "add_service_entry": {
+      "name": "Ajouter un entretien",
+      "description": "Enregistre un entretien effectué dans l’historique.",
+      "fields": {
+        "device_id": {
+          "name": "Véhicule",
+          "description": "Le véhicule (appareil). Sinon, utilisez vehicle_id."
+        },
+        "vehicle_id": {
+          "name": "ID du véhicule",
+          "description": "Alternative à l’appareil : l’attribut vehicle_id d’une entité du véhicule."
+        },
+        "entry_date": {
+          "name": "Date",
+          "description": "Date de l’intervention."
+        },
+        "km": {
+          "name": "Kilométrage",
+          "description": "Compteur à ce moment-là, dans l’unité du véhicule (km ou miles)."
+        },
+        "services": {
+          "name": "Points d’entretien",
+          "description": "Les points entretenus."
+        },
+        "notes": {
+          "name": "Notes",
+          "description": "Texte libre, p. ex. garage ou pièces utilisées."
+        },
+        "cost": {
+          "name": "Coût",
+          "description": "Coût dans la devise de Home Assistant."
+        }
+      }
+    },
+    "update_km": {
+      "name": "Définir le kilométrage",
+      "description": "Définit le kilométrage actuel d’un véhicule.",
+      "fields": {
+        "device_id": {
+          "name": "Véhicule",
+          "description": "Le véhicule (appareil). Sinon, utilisez vehicle_id."
+        },
+        "vehicle_id": {
+          "name": "ID du véhicule",
+          "description": "Alternative à l’appareil : l’attribut vehicle_id d’une entité du véhicule."
+        },
+        "km": {
+          "name": "Kilométrage",
+          "description": "Compteur à ce moment-là, dans l’unité du véhicule (km ou miles)."
+        }
+      }
+    },
+    "add_repair": {
+      "name": "Ajouter une réparation",
+      "description": "Enregistre une réparation ou une pièce d’usure.",
+      "fields": {
+        "device_id": {
+          "name": "Véhicule",
+          "description": "Le véhicule (appareil). Sinon, utilisez vehicle_id."
+        },
+        "vehicle_id": {
+          "name": "ID du véhicule",
+          "description": "Alternative à l’appareil : l’attribut vehicle_id d’une entité du véhicule."
+        },
+        "entry_date": {
+          "name": "Date",
+          "description": "Date de l’intervention."
+        },
+        "km": {
+          "name": "Kilométrage",
+          "description": "Compteur à ce moment-là, dans l’unité du véhicule (km ou miles)."
+        },
+        "category": {
+          "name": "Catégorie",
+          "description": "Type de réparation."
+        },
+        "description": {
+          "name": "Description",
+          "description": "Texte libre sur la réparation."
+        },
+        "cost": {
+          "name": "Coût",
+          "description": "Coût dans la devise de Home Assistant."
+        }
+      }
+    },
+    "add_tire": {
+      "name": "Ajouter des pneus",
+      "description": "Enregistre un nouveau train de pneus avec les profondeurs.",
+      "fields": {
+        "device_id": {
+          "name": "Véhicule",
+          "description": "Le véhicule (appareil). Sinon, utilisez vehicle_id."
+        },
+        "vehicle_id": {
+          "name": "ID du véhicule",
+          "description": "Alternative à l’appareil : l’attribut vehicle_id d’une entité du véhicule."
+        },
+        "entry_date": {
+          "name": "Date",
+          "description": "Date de l’intervention."
+        },
+        "km": {
+          "name": "Kilométrage",
+          "description": "Compteur à ce moment-là, dans l’unité du véhicule (km ou miles)."
+        },
+        "type": {
+          "name": "Type de pneu",
+          "description": "Été, hiver ou 4 saisons."
+        },
+        "axle": {
+          "name": "Essieu",
+          "description": "Où le train est monté."
+        },
+        "width": {
+          "name": "Largeur",
+          "description": "Largeur en mm, p. ex. 205."
+        },
+        "ratio": {
+          "name": "Série",
+          "description": "Rapport hauteur/largeur en %, p. ex. 55."
+        },
+        "rim": {
+          "name": "Diamètre de jante",
+          "description": "En pouces, p. ex. 16."
+        },
+        "brand": {
+          "name": "Marque",
+          "description": "Fabricant du pneu."
+        },
+        "dot": {
+          "name": "DOT",
+          "description": "Semaine et année de fabrication, p. ex. 2323 = semaine 23/2023."
+        },
+        "cost": {
+          "name": "Coût",
+          "description": "Coût dans la devise de Home Assistant."
+        },
+        "vl": {
+          "name": "Profil avant gauche",
+          "description": "Profondeur en mm."
+        },
+        "vr": {
+          "name": "Profil avant droit",
+          "description": "Profondeur en mm."
+        },
+        "hl": {
+          "name": "Profil arrière gauche",
+          "description": "Profondeur en mm."
+        },
+        "hr": {
+          "name": "Profil arrière droit",
+          "description": "Profondeur en mm."
+        }
+      }
+    },
+    "swap_tires": {
+      "name": "Changer de pneus",
+      "description": "Remonte un train de pneus stocké (p. ex. pneus hiver à l’automne). Dimension, marque et DOT sont repris, l’usure continue depuis la dernière profondeur.",
+      "fields": {
+        "device_id": {
+          "name": "Véhicule",
+          "description": "Le véhicule (appareil). Sinon, utilisez vehicle_id."
+        },
+        "vehicle_id": {
+          "name": "ID du véhicule",
+          "description": "Alternative à l’appareil : l’attribut vehicle_id d’une entité du véhicule."
+        },
+        "tire_type": {
+          "name": "Type de pneu",
+          "description": "Monter le dernier train stocké de ce type, p. ex. hiver. Laisser vide si un ID de train est indiqué."
+        },
+        "set_id": {
+          "name": "ID du train de pneus",
+          "description": "Un train stocké précis (attribut set_id). Rarement nécessaire – choisissez plutôt le type."
+        },
+        "entry_date": {
+          "name": "Date",
+          "description": "Jour du changement. Par défaut : aujourd’hui."
+        },
+        "km": {
+          "name": "Kilométrage",
+          "description": "Compteur au changement, dans l’unité du véhicule. Par défaut : valeur actuelle."
+        },
+        "cost": {
+          "name": "Coût",
+          "description": "Coût du changement, p. ex. montage ou gardiennage."
+        }
+      }
+    }
+  }
+}

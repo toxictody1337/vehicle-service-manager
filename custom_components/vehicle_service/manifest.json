@@ -1,9 +1,19 @@
 {
   "domain": "vehicle_service",
   "name": "Vehicle Service Manager",
-  "codeowners": ["@toxictody1337"],
+  "categories": [
+    "vehicles_transport.cars_evs"
+  ],
+  "codeowners": [
+    "@toxictody1337"
+  ],
   "config_flow": true,
-  "dependencies": ["frontend", "http", "lovelace", "websocket_api"],
+  "dependencies": [
+    "frontend",
+    "http",
+    "lovelace",
+    "websocket_api"
+  ],
   "documentation": "https://github.com/toxictody1337/vehicle-service-manager#readme",
   "integration_type": "device",
   "iot_class": "calculated",
